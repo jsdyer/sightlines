@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+# Keep an earlier build from publishing after a newer revision has deployed.
+concurrency:
+  group: sightlines-build-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
