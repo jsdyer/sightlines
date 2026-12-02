@@ -3,38 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ebece1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Protected public view map for Vancouver and Halifax · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+<a href="#main" class="skip">Skip to map</a>
+<header class="mast"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./results/">Browse the view index →</a></header>
+<main id="main">
+  <div class="heading"><div><h1>{{TITLE}}</h1><p class="lede">Stand in one place and trace the view a city protects.</p></div><div class="intro-detail"><p>Explore Vancouver’s mountain views and the harbour view planes of Halifax and Dartmouth.</p>{{COMMITMENTS}}</div></div>
+  <section class="workspace" aria-label="Protected view explorer">
+    <div class="controls">
+      <label>City<select id="city"><option value="vancouver">Vancouver</option><option value="halifax">Halifax &amp; Dartmouth</option></select></label>
+      <label>Protected view<select id="view"><option>Loading views…</option></select></label>
+      <div class="steppers"><button id="prev" aria-label="Previous view" title="Previous view">←</button><button id="next" aria-label="Next view" title="Next view">→</button></div>
+    </div>
+    <div class="desk">
+      <div class="chart">
+        <div class="map-frame"><svg id="map" role="img" aria-labelledby="map-title map-desc" viewBox="0 0 760 470"><title id="map-title">Protected view map</title><desc id="map-desc">North-up geographic map of the selected view.</desc></svg><div class="north" aria-hidden="true"><span>↑</span>N</div></div>
+        <div class="legend"><span><i></i>Selected footprint</span><label><input type="checkbox" id="others" checked>Other views</label><button id="extent" aria-pressed="false">Fit selected view</button></div>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+      <div class="readout" aria-live="polite" aria-atomic="true">
+        <p class="ref" id="reference">Protected view</p>
+        <h2 id="name">Select a view</h2><p class="subject" id="subject"></p>
+        <dl><div><dt>Mapped area</dt><dd id="area">—</dd></div><div><dt>North–south span</dt><dd id="span">—</dd></div></dl>
+        <a id="source" class="record-link" hidden>Municipal record →</a>
+        <a id="policy" hidden>Municipal planning guidance</a>
+        <a id="permalink" hidden>Link to this view</a>
+      </div>
+    </div>
+    <p id="status" role="status">Loading the municipal map layers…</p>
+    <noscript><p>Browse the <a href="./results/">view index</a> for the full municipal record list and original sources.</p></noscript>
+  </section>
+  <section class="notes"><div><h2>Reading the map</h2><p>The filled shape shows the footprint published by each municipality. A Vancouver dot marks the mapped tip where one can be matched. The mountain or other distant subject can lie beyond the shape. Halifax and Dartmouth publish plane boundaries, some of which follow the shoreline.</p><p>Map area and span are approximate horizontal measurements. A building-height or permit decision requires the municipality’s current plans, elevations and site assessment.</p></div>
+  <div><h2>Explore by place</h2><p><a href="./results/vancouver/">Vancouver public views</a><br><a href="./results/halifax-citadel/">Halifax Citadel view planes</a><br><a href="./results/dartmouth-common/">Dartmouth Common view planes</a></p><p><a href="./results/#sources">Data sources and licences</a></p></div></section>
+  <!-- common-use-links -->
+</main>
+<footer><a href="{{SOURCE_URL}}">Source code &amp; refresh instructions</a><span>Selections stay in your browser. {{ISSUE_LINK}}</span></footer>
+</body></html>

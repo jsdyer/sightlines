@@ -1,0 +1,152 @@
+{
+  "vancouver": {
+    "city": "Vancouver",
+    "province": "British Columbia",
+    "default": "B1",
+    "name": "View cones",
+    "publisher": "City of Vancouver",
+    "layer": "https://opendata.vancouver.ca/explore/dataset/view-cones/",
+    "policy": "https://vancouver.ca/home-property-development/protecting-public-views.aspx",
+    "bounds": [
+      -123.235,
+      49.19,
+      -123.0225,
+      49.318
+    ],
+    "labels": [
+      [
+        "Stanley Park",
+        -123.145,
+        49.304
+      ],
+      [
+        "Downtown",
+        -123.123,
+        49.28
+      ],
+      [
+        "Burrard Inlet",
+        -123.078,
+        49.302
+      ],
+      [
+        "False Creek",
+        -123.12,
+        49.2715
+      ],
+      [
+        "East Vancouver",
+        -123.067,
+        49.248
+      ]
+    ],
+    "tip_near": {
+      "Charleson Seawall": [
+        -123.12453,
+        49.26758
+      ],
+      "Queen Elizabeth Park": [
+        -123.11244,
+        49.24216
+      ],
+      "Cambie Street": [
+        -123.11463,
+        49.26215
+      ],
+      "Olympic Shipyard Pier": [
+        -123.10775,
+        49.27236
+      ],
+      "Trout Lake": [
+        -123.06185,
+        49.25431
+      ],
+      "Clinton Park": [
+        -123.05082,
+        49.26964
+      ],
+      "Granville Island": [
+        -123.13415,
+        49.27244
+      ],
+      "Creekside Park": [
+        -123.10297,
+        49.27517
+      ],
+      "Main Street": [
+        -123.10095,
+        49.26427
+      ],
+      "Heather Bay": [
+        -123.11931,
+        49.26767
+      ],
+      "Alder Terrace": [
+        -123.13192,
+        49.26724
+      ],
+      "Drake Street": [
+        -123.12044,
+        49.27135
+      ],
+      "Cambie Bridge": [
+        -123.11478,
+        49.26967
+      ],
+      "Olympic Plaza Stage": [
+        -123.10645,
+        49.2713
+      ],
+      "Granville Street": [
+        -123.13856,
+        49.26346
+      ],
+      "Commercial Drive": [
+        -123.06962,
+        49.26221
+      ]
+    }
+  },
+  "halifax": {
+    "city": "Halifax & Dartmouth",
+    "province": "Nova Scotia",
+    "default": "HFX_VP1",
+    "name": "View planes",
+    "publisher": "Halifax Regional Municipality",
+    "layer": "https://data-hrm.hub.arcgis.com/datasets/2d6aaec8751c4a83841679288f3757bb_0/explore",
+    "policy": "https://www.halifax.ca/about-halifax/regional-community-planning/community-plan-areas/regional-centre-plan-area",
+    "bounds": [
+      -63.72,
+      44.56,
+      -63.4,
+      44.71
+    ],
+    "labels": [
+      [
+        "Halifax",
+        -63.6,
+        44.646
+      ],
+      [
+        "Dartmouth",
+        -63.554,
+        44.669
+      ],
+      [
+        "Halifax Harbour",
+        -63.557,
+        44.632
+      ],
+      [
+        "Georges Island",
+        -63.558,
+        44.641
+      ],
+      [
+        "Point Pleasant",
+        -63.569,
+        44.622
+      ]
+    ]
+  }
+}

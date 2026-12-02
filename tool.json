@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "sightlines",
+  "title": "Sightlines",
+  "description": "Explore protected views in Vancouver, Halifax and Dartmouth. Pick a viewpoint to trace its mapped footprint and read the municipal source.",
+  "category": "places",
+  "tags": [
+    "view cones",
+    "view planes",
+    "Vancouver",
+    "Halifax",
+    "Dartmouth",
+    "urban planning",
+    "British Columbia",
+    "Nova Scotia"
+  ],
+  "icon": "map",
+  "url": "/sightlines/",
+  "source": "https://github.com/jsdyer/sightlines",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "View boundaries from the City of Vancouver and Halifax Regional Municipality, with Vancouver shoreline and Nova Scotia hydrography for context."
   }
 }
