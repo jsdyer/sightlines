@@ -35,15 +35,20 @@ export function dimensions(record) {
   return { area:Math.abs(twiceArea)/2e6, eastWest:(x-originX)/1000, northSouth:(y-originY)/1000 };
 }
 
-export function camera(extent, width, height, margin) {
+export function camera(extent, width, height, margin, orientation=0) {
   const [w,s,e,n] = extent;
   const grid = localGrid((s+n)/2);
   const [x0,y0] = grid([(w+e)/2,(s+n)/2]);
   const [x1,y1] = grid([w,s]), [x2,y2] = grid([e,n]);
-  const pixelsPerMetre = Math.min((width-2*margin)/(x2-x1),(height-2*margin)/(y2-y1));
+  const angle = -orientation * Math.PI/180;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const rotatedWidth = Math.abs((x2-x1)*cos) + Math.abs((y2-y1)*sin);
+  const rotatedHeight = Math.abs((x2-x1)*sin) + Math.abs((y2-y1)*cos);
+  const pixelsPerMetre = Math.min((width-2*margin)/rotatedWidth,(height-2*margin)/rotatedHeight);
   return {pixelsPerMetre, project(point) {
     const [x,y] = grid(point);
-    return [width/2+(x-x0)*pixelsPerMetre, height/2-(y-y0)*pixelsPerMetre];
+    const dx = x-x0, dy = y0-y;
+    return [width/2+(dx*cos-dy*sin)*pixelsPerMetre, height/2+(dx*sin+dy*cos)*pixelsPerMetre];
   }};
 }
 

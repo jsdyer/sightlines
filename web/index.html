@@ -23,8 +23,8 @@
     </div>
     <div class="desk">
       <div class="chart">
-        <div class="map-frame"><svg id="map" role="img" aria-labelledby="map-title map-desc" viewBox="0 0 760 470"><title id="map-title">Protected view map</title><desc id="map-desc">North-up geographic map of the selected view.</desc></svg><div class="north" aria-hidden="true"><span>↑</span>N</div></div>
-        <div class="legend"><span><i></i>Selected footprint</span><label><input type="checkbox" id="others" checked>Other views</label><button id="extent" aria-pressed="false">Fit selected view</button></div>
+        <div class="map-frame"><svg id="map" role="img" aria-labelledby="map-title map-desc" viewBox="0 0 760 470"><title id="map-title">Protected view map</title><desc id="map-desc">North-up geographic map of the selected view.</desc></svg><div class="north" aria-hidden="true"><span id="north-arrow">↑</span>N</div></div>
+        <div class="legend"><span><i></i>Selected footprint</span><label><input type="checkbox" id="others" checked>Other views</label><label class="orientation">Map up<select id="orientation"><option value="0">North</option><option value="90">East</option><option value="180">South</option><option value="270">West</option></select></label><button id="extent" aria-pressed="false">Fit selected view</button></div>
       </div>
       <div class="readout" aria-live="polite" aria-atomic="true">
         <p class="ref" id="reference">Protected view</p>
@@ -38,7 +38,7 @@
     <p id="status" role="status">Loading the municipal map layers…</p>
     <noscript><p>Browse the <a href="./results/">view index</a> for the full municipal record list and original sources.</p></noscript>
   </section>
-  <section class="notes"><div><h2>Reading the map</h2><p>The filled shape shows the footprint published by each municipality. A Vancouver dot marks the mapped tip where one can be matched. The mountain or other distant subject can lie beyond the shape. Halifax and Dartmouth publish plane boundaries, some of which follow the shoreline.</p><p>Map area and span are approximate horizontal measurements. A building-height or permit decision requires the municipality’s current plans, elevations and site assessment.</p></div>
+  <section class="notes"><div><h2>Reading the map</h2><p>The filled shape shows the footprint published by each municipality. Change “Map up” to turn the map a quarter at a time. The north arrow turns with the map. A Vancouver dot marks the mapped tip where one can be matched. The mountain or other distant subject can lie beyond the shape. Halifax and Dartmouth publish plane boundaries, some of which follow the shoreline.</p><p>Map area and span are approximate horizontal measurements. A building-height or permit decision requires the municipality’s current plans, elevations and site assessment.</p></div>
   <div><h2>Explore by place</h2><p><a href="./results/vancouver/">Vancouver public views</a><br><a href="./results/halifax-citadel/">Halifax Citadel view planes</a><br><a href="./results/dartmouth-common/">Dartmouth Common view planes</a></p><p><a href="./results/#sources">Data sources and licences</a></p></div></section>
   <!-- common-use-links -->
 </main>

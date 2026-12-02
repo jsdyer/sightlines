@@ -46,6 +46,14 @@ def main():
                     page.locator('#extent').click()
                     assert page.locator('#extent').get_attribute('aria-pressed')=='true'
                     assert page.locator('#map .active').get_attribute('d')!=path
+                    zoom_path=page.locator('#map .active').get_attribute('d')
+                    page.select_option('#orientation','90')
+                    assert 'East is up' in page.locator('#map-desc').text_content()
+                    assert '-90deg' in page.locator('#north-arrow').get_attribute('style')
+                    assert page.locator('#map .active').get_attribute('d')!=zoom_path
+                    page.select_option('#orientation','0')
+                    assert page.locator('#map .active').get_attribute('d')==zoom_path
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                     page.goto(page.locator('#permalink').get_attribute('href'))
                     page.locator('path.active').wait_for()
                     assert page.locator('#view').input_value()=='DART_VP3'

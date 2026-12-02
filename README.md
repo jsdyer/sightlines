@@ -1,9 +1,9 @@
 # Sightlines
 
-[Open Sightlines](https://coolcode.ca/sightlines/) or [browse the protected view index](https://coolcode.ca/sightlines/results/). Trace a published Vancouver view cone or a Halifax Regional Municipality view plane on a north-up map. The interactive application works against a checked-in geographic snapshot.
+[Open Sightlines](https://coolcode.ca/sightlines/) or [browse the protected view index](https://coolcode.ca/sightlines/results/). Trace a published Vancouver view cone or a Halifax Regional Municipality view plane on a rotatable map that opens north-up. The interactive application works against a checked-in geographic snapshot.
 
 <!-- coolcode:guide -->
-Choose a city and a named or numbered view. Fit the selected footprint, switch off neighbouring outlines, or open the municipality’s source for the selected record. Vancouver records describe the view’s distant subject. Halifax records identify numbered planes at the Citadel and Dartmouth Common. Each result has a shareable URL and approximate horizontal area and span.
+Choose a city and a named or numbered view. Fit the selected footprint, rotate the map to any cardinal direction, switch off neighbouring outlines, or open the municipality’s source for the selected record. Vancouver records describe the view’s distant subject. Halifax records identify numbered planes at the Citadel and Dartmouth Common. Each result has a shareable URL and approximate horizontal area and span.
 <!-- /coolcode:guide -->
 
 ## Data and interpretation

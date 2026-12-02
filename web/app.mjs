@@ -4,7 +4,7 @@ const byId = id => document.getElementById(id);
 const ns = 'http://www.w3.org/2000/svg';
 const chart = byId('map');
 const cityInput = byId('city'), viewInput = byId('view');
-const extent = byId('extent'), others = byId('others');
+const extent = byId('extent'), others = byId('others'), orientation = byId('orientation');
 let snapshot, current, fit = false;
 function element(name, attrs, content) {
   const el = document.createElementNS(ns, name);
@@ -16,20 +16,22 @@ function draw() {
   const city = snapshot.cities[current.city], record = current.view;
   const width = Math.max(270, chart.clientWidth), height = Math.max(255,chart.clientHeight);
   const all = city.records.flatMap(r => r.rings);
-  const cam = camera(bounds(fit ? record.rings : all), width, height, Math.min(width*.125,48));
+  const angle = Number(orientation.value);
+  const topDirection = orientation.selectedOptions[0].textContent;
+  byId('north-arrow').style.transform = 'rotate('+(-angle)+'deg)';
+  const cam = camera(bounds(fit ? record.rings : all), width, height, Math.min(width*.125,48), angle);
   const xy = p => cam.project(p).map(v=>v.toFixed(2)).join(' ');
   function path(rings) {
     return rings.map(r=>r.map((p,i)=>(i?'L':'M')+xy(p)).join('')+'Z').join('');
   }
   const subject = record.name+' '+record.id;
   const [west,south,east,north]=city.bounds;
-  const [left,top]=cam.project([west,north]);
-  const [right,bottom]=cam.project([east,south]);
+  const boundary=path([[[west,north],[east,north],[east,south],[west,south]]]);
   const nodes = [
     element('title',{id:'map-title'},subject+' protected footprint'),
-    element('desc',{id:'map-desc'},'North is up. The selected polygon is drawn in amber. The measurements and municipal source follow the map.'),
+    element('desc',{id:'map-desc'},topDirection+' is up. The selected polygon is drawn in amber. The measurements and municipal source follow the map.'),
     element('rect',{width,height,class:'beyond'}),
-    element('rect',{x:left,y:top,width:right-left,height:bottom-top,class:city.base==='land'?'water':'ground'}),
+    element('path',{d:boundary,class:city.base==='land'?'water':'ground'}),
     element('path',{d:path(city.coast),class:city.base==='land'?'land-shape':'water-shape','fill-rule':'evenodd'})
   ];
   // Bound neighbourhood outlines to Vancouver land at the historical shoreline.
@@ -110,6 +112,7 @@ async function start() {
     select(current.city,rows[(rows.indexOf(current.view)+delta+rows.length)%rows.length].id);
   });
   others.addEventListener('change',draw);
+  orientation.addEventListener('change',draw);
   extent.addEventListener('click',()=>{fit=!fit;render(false);});
   chart.addEventListener('click',event=>{
     const shape=event.target.closest('[data-id]');

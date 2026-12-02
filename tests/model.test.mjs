@@ -28,3 +28,18 @@ test('each footprint has a positive measured area; a tip needs a verified near m
   assert.equal(findTip(b1,{tip_near:{[b1.name]:[0,0]}}),null);
   assert.equal(findTip(cities.halifax.records[0],cities.halifax),null);
 });
+
+test('cardinal map orientation keeps the requested direction up and the extent within the viewport',()=>{
+  const box=[-63.59,44.62,-63.55,44.67];
+  for (const [angle,direction] of [[0,[0,.01]],[90,[.01,0]],[180,[0,-.01]],[270,[-.01,0]]]) {
+    const cam=camera(box,320,260,25,angle);
+    const start=cam.project([-63.57,44.645]);
+    const target=cam.project([-63.57+direction[0],44.645+direction[1]]);
+    assert.ok(target[1]<start[1]);
+    assert.ok(Math.abs(target[0]-start[0])<1e-6);
+    for (const x of [box[0],box[2]]) for(const y of [box[1],box[3]]) {
+      const [u,v]=cam.project([x,y]);
+      assert.ok(u>=24.999 && u<=295.001 && v>=24.999 && v<=235.001);
+    }
+  }
+});
