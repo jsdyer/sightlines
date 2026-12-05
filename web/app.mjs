@@ -54,14 +54,27 @@ function draw() {
   }
   const d=path(record.rings);
   nodes.push(element('path',{d,class:'active','fill-rule':'evenodd'}),element('path',{d,fill:'url(#hatch)','fill-rule':'evenodd','pointer-events':'none'}));
-  const tip=findTip(record,city);
-  if(tip) {
-    const [cx,cy]=cam.project(tip);
-    nodes.push(element('circle',{cx,cy,r:8,class:'tip-ring'}),element('circle',{cx,cy,r:3,class:'tip'}));
-  }
+  const placedLabels=[];
   for(const [name,x,y] of city.labels){
     const [px,py]=cam.project([x,y]);
-    if (px>name.length*3 && px<width-name.length*3 && py>35 && py<height-38) nodes.push(element('text',{x:px,y:py,class:'map-label'},name));
+    const halfWidth=name.length*3.4;
+    if (px<halfWidth || px>width-halfWidth || py<35 || py>height-38) continue;
+    if (placedLabels.some(([left,top,radius])=>Math.abs(px-left)<halfWidth+radius+4 && Math.abs(py-top)<15)) continue;
+    placedLabels.push([px,py,halfWidth]);
+    nodes.push(element('text',{x:px,y:py,class:'map-label'},name));
+  }
+  const tip=findTip(record,city);
+  const origins=record.origins ?? (tip ? [[record.name,...tip]] : []);
+  byId('origin-legend').hidden=!origins.length;
+  for (const [name,x,y] of origins) {
+    const [cx,cy]=cam.project([x,y]);
+    const marker=element('g',{class:'view-origin'});
+    marker.append(element('title',{},name), element('circle',{cx,cy,r:8,class:'tip-ring'}),
+      element('circle',{cx,cy,r:3,class:'tip'}));
+    nodes.push(marker);
+  }
+  if (origins.length) {
+    nodes[1].textContent+=' Viewing '+(origins.length===1?'point':'points')+' marked: '+origins.map(([name])=>name).join(', ')+'.';
   }
   const span = [100,200,500,1000,2000,5000,10000].filter(n=>n*cam.pixelsPerMetre<=width*.23).pop() || 50;
   const scaleWidth = span*cam.pixelsPerMetre;
@@ -74,18 +87,19 @@ function draw() {
 function render(updateSelect=true) {
   const city=snapshot.cities[current.city], record=current.view;
   cityInput.value=current.city;
-  if(updateSelect) viewInput.replaceChildren(...city.records.map(r=>new Option(r.name+' · '+r.id,r.id)));
+  if(updateSelect) viewInput.replaceChildren(...city.records.map(r=>new Option(r.name+(r.label?'':' · '+r.id),r.id)));
   viewInput.value=record.id;
   const m=dimensions(record);
-  byId('reference').textContent=(current.city==='vancouver'?'View cone':'View plane')+' / '+record.id;
+  byId('reference').textContent=record.label ?? (current.city==='vancouver'?'View cone':'View plane')+' / '+record.id;
   byId('name').textContent=record.name;
-  byId('subject').textContent=current.city==='vancouver'?record.description:
+  byId('subject').textContent=current.city!=='halifax'?record.description:
     record.description+' The municipality maps this protected view across part of the Halifax Regional Centre.';
   byId('area').textContent=m.area.toLocaleString('en-CA',{maximumFractionDigits:3})+' km²';
   byId('span').textContent=m.northSouth.toLocaleString('en-CA',{maximumFractionDigits:2})+' km';
   byId('source').href=record.url;byId('source').hidden=false;
   byId('source').textContent=current.city==='vancouver'?'City viewpoint guide →':'Municipal record (JSON) →';
   byId('policy').href=city.policy;byId('policy').hidden=false;
+  byId('policy').textContent=current.city==='ottawa'?'Official Plan map (PDF)':'Municipal planning guidance';
   byId('permalink').href=viewURL(location.href,current.city,record.id);byId('permalink').hidden=false;
   byId('status').textContent=city.records.length+' mapped '+city.name.toLowerCase()+' · '+city.publisher+' · Retrieved '+snapshot.retrieved+(record.date?' · Municipal record dated '+record.date:'');
   extent.setAttribute('aria-pressed',String(fit));
@@ -102,6 +116,7 @@ async function start() {
   const response=await fetch(new URL('./data/views.json',import.meta.url));
   if(!response.ok)throw new Error('Missing snapshot');
   snapshot=await response.json();
+  cityInput.replaceChildren(...Object.entries(snapshot.cities).map(([id,city])=>new Option(city.city,id)));
   current=selectedView(snapshot.cities,location.search);
   render();
   new ResizeObserver(draw).observe(chart);

@@ -1,4 +1,4 @@
-"""Retrieve both municipal layers and generalized map context. Build and validate before replacing the snapshot."""
+"""Retrieve and validate the municipal footprints and generalized map context."""
 import datetime as dt
 import json
 import math
@@ -9,15 +9,18 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+SNAPSHOT = ROOT/'web/data/views.json'
 VAN = 'https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/'
 HRM = 'https://services2.arcgis.com/11XBiaBYA9Ep0yNJ/arcgis/rest/services/View_Planes/FeatureServer/0'
 WATER = 'https://nsgiwa.novascotia.ca/arcgis/rest/services/BASE/BASE_NSTDB_10k_Water_UT83/MapServer/8'
+OTTAWA = 'https://maps.ottawa.ca/arcgis/rest/services/OfficialPlan/MapServer/'
+ONTARIO_WATER = 'https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open01/MapServer/25'
 
 
-def fetch(url, **params):
+def fetch(url, *, timeout=100, **params):
     if params:
         url += '?' + urlencode(params)
-    with urlopen(Request(url, headers={'User-Agent': 'CoolCode-Sightlines/1.0 (+https://coolcode.ca/sightlines/)'}), timeout=100) as response:
+    with urlopen(Request(url, headers={'User-Agent': 'CoolCode-Sightlines/1.0 (+https://coolcode.ca/sightlines/)'}), timeout=timeout) as response:
         result = json.load(response)
     if 'error' in result:
         raise ValueError(f'{urlsplit(url).hostname} returned {result["error"]}')
@@ -34,6 +37,15 @@ def van_rows(layer):
             raise ValueError('Incomplete Vancouver response')
         rows.extend(more)
     return rows
+
+
+def arcgis_features(layer, fields):
+    url = layer + '/query'
+    result = fetch(url, where='1=1', outFields=fields, outSR=4326, f='geojson')
+    expected = fetch(url, where='1=1', returnCountOnly='true', f='json')['count']
+    if not expected or len(result['features']) != expected or result.get('exceededTransferLimit'):
+        raise ValueError(f'Empty or incomplete ArcGIS layer: {layer}')
+    return result['features']
 
 
 def rounded(points):
@@ -107,14 +119,9 @@ def vancouver(city):
 
 
 def halifax(city):
-    query = dict(where='1=1', outFields='VP_NAME,SDATE', outSR=4326, f='geojson')
-    features = fetch(HRM+'/query', **query)
-    expected = fetch(HRM+'/query', where='1=1', returnCountOnly='true', f='json')['count']
-    if len(features['features']) != expected or features.get('exceededTransferLimit'):
-        raise ValueError('Incomplete Halifax view plane response')
     records = []
     groups = {'HFX':'Halifax Citadel', 'DART':'Dartmouth Common'}
-    for feature in features['features']:
+    for feature in arcgis_features(HRM, 'VP_NAME,SDATE'):
         prop = feature['properties']
         key = prop['VP_NAME']
         prefix, number = re.fullmatch(r'(HFX|DART)_VP(\d+)',key).groups()
@@ -135,6 +142,74 @@ def halifax(city):
                 base='water', coast=coast, areas=[])
 
 
+def ottawa_record_url(layer, oid):
+    return OTTAWA + layer + '/query?' + urlencode(dict(where=f'OBJECTID={oid}', outFields='*', f='pjson'))
+
+
+def ottawa_context(bounds, retrieved):
+    try:
+        water = fetch(ONTARIO_WATER+'/query', timeout=20, where='1=1', geometry=','.join(map(str,bounds)),
+                      geometryType='esriGeometryEnvelope', inSR=4326, outSR=4326, spatialRel='esriSpatialRelIntersects',
+                      maxAllowableOffset='0.00006', geometryPrecision=6, outFields='OBJECTID', f='geojson')
+        features = sorted(water['features'], key=lambda feature: feature['properties']['OBJECTID'])
+        coast = [ring for feature in features for source_ring in rings(feature['geometry'])
+                 if (ring:=clip(source_ring,bounds))]
+        if water.get('exceededTransferLimit') or not coast:
+            raise ValueError('Empty or incomplete Ottawa water context')
+        return coast, retrieved
+    except (OSError, ValueError, KeyError):
+        previous = json.loads(SNAPSHOT.read_text()) if SNAPSHOT.exists() else {}
+        city = previous.get('cities', {}).get('ottawa', {})
+        if city.get('bounds') != bounds or not city.get('coast'):
+            raise
+        context_date = city.get('context_retrieved', previous['retrieved'])
+        print(f'Ontario Hydro Network unavailable. Kept the Ottawa map context retrieved {context_date}.')
+        return city['coast'], context_date
+
+
+def ottawa(city, retrieved):
+    points = arcgis_features(OTTAWA+'15', 'KEYVIEW_NO,LOCATION,DESCR_EN,ANNEX_EN')
+    keypoints = {}
+    beechwood_origins = []
+    for point in points:
+        props = point['properties']
+        x, y = point['geometry']['coordinates'][:2]
+        if props['DESCR_EN'] == 'Keypoint View':
+            keypoints[round(x, 5), round(y, 5)] = (props['KEYVIEW_NO'].strip(), props['LOCATION'], x, y)
+        if props['ANNEX_EN'] == '12' and props['KEYVIEW_NO'] in {'1', '2'}:
+            beechwood_origins.append([props['DESCR_EN'], round(x, 6), round(y, 6)])
+    if len(beechwood_origins) != 2:
+        raise ValueError('Review the published Beechwood viewpoints')
+
+    records = []
+    for feature in arcgis_features(OTTAWA+'17', 'OBJECTID'):
+        oid = feature['properties']['OBJECTID']
+        polygons = rings(feature['geometry'])
+        vertices = {(round(x, 5), round(y, 5)) for ring in polygons for x, y in ring}
+        record = dict(id=f'C6A-GIS-{oid}', name=f'Central Area key view {oid}', label=f'GIS record {oid}',
+                      description='Key-view footprint from Ottawa’s Official Plan, Schedule C6-A.',
+                      url=ottawa_record_url('17', oid), rings=[rounded(ring) for ring in polygons])
+        # An exact GIS vertex match identifies the viewpoint without guessing from a cone's direction.
+        matches = vertices & keypoints.keys()
+        if len(matches) == 1:
+            number, location, x, y = keypoints[matches.pop()]
+            name = city['view_names'].get(number, location)
+            record.update(id=f'C6A-{number}', name=name, label=f'Key viewpoint {number}',
+                          description=location.rstrip('.') + '. The City maps this key view under Schedule C6-A.',
+                          origins=[[name, round(x, 6), round(y, 6)]])
+        records.append(record)
+
+    for feature in arcgis_features(OTTAWA+'25', 'OBJECTID'):
+        oid = feature['properties']['OBJECTID']
+        records.append(dict(id=f'BEECHWOOD-{oid}', name='Beechwood Cemetery', label='Beechwood viewshed',
+                            description='Trace the protected view toward the Parliament Buildings from the Tommy Douglas Memorial and Poet’s Hill.',
+                            origins=sorted(beechwood_origins), url=ottawa_record_url('25', oid),
+                            rings=[rounded(ring) for ring in rings(feature['geometry'])]))
+
+    coast, context_date = ottawa_context(city['bounds'], retrieved)
+    return dict(city, records=records, base='water', coast=coast, areas=[], context_retrieved=context_date)
+
+
 def validate(city):
     rows = city['records']
     ids = {r['id'] for r in rows}
@@ -147,20 +222,26 @@ def validate(city):
         for ring in record['rings']:
             if len(ring)<4 or ring[0] != ring[-1] or not all(xmin<=x<=xmax and ymin<=y<=ymax for x,y in ring):
                 raise ValueError(f'Review geometry or map extent for {record["id"]}')
+        if not all(name and xmin<=x<=xmax and ymin<=y<=ymax for name,x,y in record.get('origins', [])):
+            raise ValueError(f'Review the viewpoint for {record["id"]}')
 
 
 def main():
     cfg = json.loads((ROOT/'data/config.json').read_text())
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        futures = {key:pool.submit(f,cfg[key]) for key,f in [('vancouver',vancouver),('halifax',halifax)]}
+    retrieved = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    with ThreadPoolExecutor(max_workers=len(cfg)) as pool:
+        futures = {
+            'vancouver': pool.submit(vancouver, cfg['vancouver']),
+            'ottawa': pool.submit(ottawa, cfg['ottawa'], retrieved),
+            'halifax': pool.submit(halifax, cfg['halifax']),
+        }
         cities = {key:future.result() for key,future in futures.items()}
     for city in cities.values():
         validate(city)
-    snapshot = dict(retrieved=dt.datetime.now(dt.timezone.utc).date().isoformat(),cities=cities)
-    target = ROOT/'web/data/views.json'
-    temp = target.with_suffix('.tmp')
+    snapshot = dict(retrieved=retrieved,cities=cities)
+    temp = SNAPSHOT.with_suffix('.tmp')
     temp.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(',',':'))+'\n')
-    temp.replace(target)
+    temp.replace(SNAPSHOT)
     print(' / '.join(f'{c["city"]}: {len(c["records"])}' for c in cities.values()))
 
 

@@ -1,16 +1,18 @@
 {
   "id": "sightlines",
   "title": "Sightlines",
-  "description": "Explore protected views in Vancouver, Halifax and Dartmouth. Pick a viewpoint to trace its mapped footprint and read the municipal source.",
+  "description": "Map protected public views in Vancouver, Ottawa, Halifax and Dartmouth. Explore sightlines to the North Shore mountains, Parliament Hill and Halifax Harbour.",
   "category": "places",
   "tags": [
     "view cones",
     "view planes",
     "Vancouver",
+    "Ottawa",
     "Halifax",
     "Dartmouth",
     "urban planning",
     "British Columbia",
+    "Ontario",
     "Nova Scotia"
   ],
   "icon": "map",
@@ -20,6 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "View boundaries from the City of Vancouver and Halifax Regional Municipality, with Vancouver shoreline and Nova Scotia hydrography for context."
+    "detail": "Official Vancouver view cones, Ottawa key views and Beechwood viewshed, and Halifax Regional Municipality view planes, with municipal and provincial map context.",
+    "cadence": "Monthly"
   }
 }

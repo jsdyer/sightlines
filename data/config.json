@@ -107,6 +107,30 @@
       ]
     }
   },
+  "ottawa": {
+    "city": "Ottawa",
+    "province": "Ontario",
+    "default": "C6A-4",
+    "name": "Key views and viewsheds",
+    "publisher": "City of Ottawa",
+    "layer": "https://maps.ottawa.ca/arcgis/rest/services/OfficialPlan/MapServer/28",
+    "policy": "https://documents.ottawa.ca/sites/default/files/schedule_c6a_op_bil.pdf",
+    "bounds": [-75.748, 45.402, -75.646, 45.463],
+    "labels": [
+      ["Parliament Hill", -75.7, 45.4275],
+      ["Ottawa River", -75.709, 45.4265],
+      ["Gatineau", -75.711, 45.438],
+      ["ByWard Market", -75.692, 45.43],
+      ["Downtown Ottawa", -75.704, 45.4185],
+      ["Beechwood Cemetery", -75.666, 45.449]
+    ],
+    "view_names": {
+      "1": "Sussex Drive at Macdonald–Cartier Bridge",
+      "4": "Kìwekì Point",
+      "16": "Kichi Zībī Mīkan",
+      "17": "Nicholas Street"
+    }
+  },
   "halifax": {
     "city": "Halifax & Dartmouth",
     "province": "Nova Scotia",

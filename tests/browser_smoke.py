@@ -63,6 +63,19 @@ def main():
                     page.get_by_role('link',name='Halifax Citadel · HFX_VP2',exact=True).click()
                     page.locator('path.active').wait_for()
                     assert page.locator('#view').input_value()=='HFX_VP2'
+                    page.select_option('#city','ottawa')
+                    assert page.locator('#name').inner_text()=='Kìwekì Point'
+                    assert page.locator('.tip').count()==1
+                    assert '/MapServer/17/query?' in page.locator('#source').get_attribute('href')
+                    page.goto(base+'results/ottawa/')
+                    page.get_by_role('link',name='Beechwood Cemetery · Beechwood viewshed',exact=True).click()
+                    page.locator('path.active').wait_for()
+                    assert page.locator('#view').input_value()=='BEECHWOOD-1'
+                    assert page.locator('.tip').count()==2
+                    assert 'Tommy Douglas Memorial' in page.locator('#map-desc').text_content()
+                    assert page.locator('#origin-legend').is_visible()
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                    page.screenshot(path=str(screenshots/f'ottawa-{width}.png'))
                     assert not errors,errors
                     page.close()
                 browser.close()

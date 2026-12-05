@@ -3,19 +3,29 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 12 7 * *'
   workflow_dispatch:
+    inputs:
+      refresh:
+        description: Retrieve current municipal layers before publishing
+        type: boolean
+        default: false
 # Keep an earlier build from publishing after a newer revision has deployed.
 concurrency:
   group: sightlines-build-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
+env:
+  REFRESH_SNAPSHOT: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.refresh == true) }}
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       publish: ${{ steps.identity.outputs.publish }}
+      refresh: ${{ steps.identity.outputs.refresh }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,6 +36,9 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Retrieve and validate municipal layers
+        if: env.REFRESH_SNAPSHOT == 'true'
+        run: python3 scripts/refresh.py
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -43,6 +56,7 @@ jobs:
           ready = tool_id != 'coolcode-tool-template' and tool_id == os.environ['REPOSITORY_NAME']
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f'publish={str(ready).lower()}\n')
+              output.write(f'refresh={os.environ["REFRESH_SNAPSHOT"]}\n')
           PY
       - name: Install browser test dependencies
         run: |
@@ -69,9 +83,44 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
-  deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.publish == 'true'
+      - name: Save validated municipal snapshot
+        if: env.REFRESH_SNAPSHOT == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: validated-municipal-snapshot
+          path: web/data/views.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
+  save_snapshot:
     needs: build
+    if: needs.build.outputs.refresh == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: validated-municipal-snapshot
+          path: web/data
+      - name: Commit the validated snapshot
+        run: |
+          if git diff --quiet -- web/data/views.json; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/data/views.json
+          git commit -m 'Refresh Sightlines municipal layers'
+          git push origin HEAD:main
+  deploy:
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      needs.build.result == 'success' && needs.build.outputs.publish == 'true' &&
+      (needs.save_snapshot.result == 'success' || needs.save_snapshot.result == 'skipped')
+    needs: [build, save_snapshot]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
