@@ -7,10 +7,10 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <title>Build a skyscraper and map protected views in Vancouver, Halifax and Ottawa · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./skyline.css">
+  <link rel="stylesheet" href="./skyline.css?v=2">
   <link rel="icon" href="./skyline.svg" type="image/svg+xml">
   <script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded')</script>
-  <script type="module" src="./skyline.mjs"></script>
+  <script type="module" src="./skyline.mjs?v=2"></script>
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
@@ -123,7 +123,56 @@
       </div>
     </div>
     <p class="fiction">Illustrated side view with invented heights and distances. Only the orange tower affects the line. <a id="city-map" href="#views">Explore the actual city map ↓</a> · <a id="tower-link" href="#play">Link to this tower</a></p>
-    <details class="math"><summary>How does the sightline work?</summary><p id="assumptions"></p><p>Dashes show the part of the line behind a blocking tower. Each floor adds 3 m. The whole flat roof must stay below the line. Move towards a higher target and you can fit more floors. Try Halifax to see what happens when you look downhill. Vertical distances are exaggerated. The surrounding skyline is scenery.</p><p>Municipal maps show protected areas from above. Check local plans for actual elevation and development rules.</p></details>
+    <details class="math" id="trig">
+      <summary>Show the trigonometry · Angle, triangle and floor limit</summary>
+      <div class="lesson">
+        <div>
+          <figure class="triangle">
+            <svg id="triangle" viewBox="0 0 500 244" role="img" aria-labelledby="tri-title tri-desc">
+              <title id="tri-title">The sightline as a right triangle</title>
+              <desc id="tri-desc"></desc>
+              <text id="tri-angle" x="20" y="34"></text>
+              <path id="tri-area" fill="#356865"/>
+              <rect id="tri-tower" fill="#e58348" stroke="#ffcb8b" stroke-width="2"/>
+              <path d="M25 187H475" stroke="#88a5a0"/>
+              <path id="tri-legs" stroke="#c9e3d8" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+              <path id="tri-square" stroke="#c9e3d8" stroke-width="2" fill="none"/>
+              <path id="tri-ray" stroke="#fef4aa" stroke-width="4" fill="none"/>
+              <path id="tri-arc" stroke="#fef4aa" stroke-width="4" fill="none"/>
+              <circle id="tri-eye" cx="25" r="6" fill="#fef4aa"/>
+              <circle id="tri-target" cx="475" r="6" fill="#fef4aa"/>
+              <circle id="tri-edge" r="6" fill="#173d39" stroke="#fff" stroke-width="3"/>
+              <text id="tri-from" x="19">Eye</text>
+              <text id="tri-to" x="481" text-anchor="end"></text>
+              <path d="M25 210v9m0-4.5H475m0-4.5v9" stroke="#cee5dc"/>
+              <text id="tri-span" x="250" y="237" text-anchor="middle"></text>
+            </svg>
+            <figcaption>Both axes use the same scale here. The white ring marks where the yellow line must clear the orange tower.</figcaption>
+          </figure>
+          <div class="try-math">
+            <label for="math-distance">Move the tower <output id="math-location" for="math-distance"></output></label>
+            <input type="range" id="math-distance" aria-label="Tower distance in the triangle">
+            <label for="math-floors">Change its height <output id="math-height" for="math-floors"></output></label>
+            <input type="range" id="math-floors" aria-label="Tower floors in the triangle">
+          </div>
+        </div>
+        <div class="working">
+          <h3>1. Find the viewing angle</h3>
+          <p id="assumptions"></p>
+          <p>The tangent of the angle is the vertical change divided by the horizontal distance. Inverse tangent (arctan) gives the angle in degrees.</p>
+          <p class="formula" id="angle-work"></p>
+          <h3>2. Check the lower end of the line above the roof</h3>
+          <p id="edge-explanation"></p>
+          <p class="formula" id="edge-work"></p>
+          <h3>3. Count whole floors</h3>
+          <p id="roof-rule"></p>
+          <p class="formula" id="roof-work"></p>
+          <p id="math-result" role="status" aria-atomic="true"></p>
+        </div>
+      </div>
+      <p>The skyline above exaggerates height and shows dashes beyond an obstruction. All examples use invented dimensions. Check municipal plans for actual development rules.</p>
+    </details>
+
   </section>
   <h2 id="views">Protected view map</h2>
   <section class="workspace" aria-label="Protected view explorer">

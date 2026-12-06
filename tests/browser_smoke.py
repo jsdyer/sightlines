@@ -5,7 +5,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -34,6 +34,19 @@ def main():
                     assert page.locator('.tip').count()==1
                     assert page.locator('#profile').bounding_box()['y'] < height
                     assert page.locator('#visibility').inner_text()=='View clear'
+                    page.locator('#trig summary').click()
+                    expect(page.locator('#tri-angle')).to_contain_text('8.53° above')
+                    expect(page.locator('#edge-work')).to_contain_text('87 m')
+                    page.locator('#math-floors').press('End')
+                    assert page.locator('#floors').input_value()=='60'
+                    page.locator('#math-distance').press('ArrowRight')
+                    assert page.locator('#distance').input_value()=='510'
+                    expect(page.locator('#edge-work')).to_contain_text('88.5 m')
+                    page.locator('#math-distance').press('ArrowLeft')
+                    assert page.url.endswith('#trig')
+                    page.reload()
+                    expect(page.locator('#angle-work')).to_be_visible()
+                    page.locator('#trig summary').click()
                     page.locator('#fit-tower').click()
                     assert page.locator('#floors').input_value()=='28'
                     page.locator('#floors').press('ArrowRight')
@@ -43,6 +56,11 @@ def main():
                     assert page.locator('#floors').input_value()=='29'
                     page.get_by_role('button',name='Halifax',exact=True).click()
                     assert page.locator('#landmark').inner_text().endswith('Ship’s mast')
+                    page.locator('#profile').scroll_into_view_if_needed()
+                    page.locator('#trig summary').click()
+                    expect(page.locator('#tri-angle')).to_contain_text('5.88° below')
+                    expect(page.locator('#edge-explanation')).to_contain_text('far edge')
+                    expect(page.locator('#edge-work')).to_contain_text('−0.103')
                     page.locator('#profile').scroll_into_view_if_needed()
                     grip=page.locator('#roof-grip circle').bounding_box()
                     page.mouse.move(grip['x']+grip['width']/2,grip['y']+grip['height']/2)
@@ -109,6 +127,9 @@ def main():
                     page.locator('#fit-tower').click()
                     assert page.locator('#visibility').inner_text()=='Perfect fit!'
                     assert page.url==base+'?embed=1#play'
+                    page.locator('#trig summary').click()
+                    expect(page.locator('#tri-angle')).to_contain_text('3.89° above')
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                     exact=page.locator('#tower-link').get_attribute('href')
                     assert 'embed=' not in exact and 'scene=ottawa' in exact
                     page.goto(base+exact)

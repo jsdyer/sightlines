@@ -28,3 +28,13 @@ test('drag and URL controls clamp, snap and restore safely',()=>{
   assert.deepEqual(readScene('?scene=ottawa&floors=5&distance=400'),{city:'ottawa',floors:5,distance:400});
   assert.deepEqual(readScene('?scene=__proto__&floors=NaN&distance=1'),{city:'vancouver',floors:19,distance:150});
 });
+
+test('signed angles recover the slope and line height without rounding the floor test',()=>{
+  for(const [city,degrees] of Object.entries({vancouver:8.53,ottawa:3.89,halifax:-5.88})){
+    const p=sightline(city,scenes[city]);
+    assert.equal(Number(p.angle.toFixed(2)),degrees);
+    const tangent=Math.tan(p.angle*Math.PI/180);
+    assert.ok(Math.abs(tangent-p.slope)<1e-12);
+    assert.ok(Math.abs(scenes[city].eye+tangent*p.edge-p.limit)<1e-10);
+  }
+});

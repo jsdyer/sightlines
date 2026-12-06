@@ -26,5 +26,9 @@ export function sightline(city,{floors,distance}) {
   const best = Math.min(block.max,Math.ceil(rise/(block.span*block.floor))-1);
   const hit = gap>0 ? null : top < eye && roof < eye+(top-eye)*(distance-block.width/2)/block.span
     ? (roof-eye)*block.span/(top-eye) : distance-block.width/2;
-  return {roof,edge,limit:rise/block.span,gap,best,hit};
+  // Compute the angle for display only. The exact ratio decides roof contact.
+  const delta = top-eye;
+  const slope = delta/block.span;
+  const angle = Math.atan2(delta,block.span)*180/Math.PI;
+  return {roof,edge,limit:rise/block.span,gap,best,hit,delta,slope,angle};
 }
