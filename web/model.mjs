@@ -68,6 +68,8 @@ export function findTip(record, city) {
 
 export function viewURL(url, city, id) {
   const next = new URL(url);
+  next.hash = 'views';
+  for (const key of ['embed','scene','floors','distance']) next.searchParams.delete(key);
   next.searchParams.set('city',city);
   next.searchParams.set('view',id);
   return next;

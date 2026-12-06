@@ -5,19 +5,127 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ebece1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>Protected public view map for Vancouver, Halifax and Ottawa · CoolCode</title>
+  <title>Build a skyscraper and map protected views in Vancouver, Halifax and Ottawa · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skyline.css">
+  <link rel="icon" href="./skyline.svg" type="image/svg+xml">
+  <script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded')</script>
+  <script type="module" src="./skyline.mjs"></script>
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-<a href="#main" class="skip">Skip to map</a>
+<a href="#views" class="skip">Skip to map</a>
 <header class="mast"><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="./results/">Browse the view index →</a></header>
 <main id="main">
   <div class="heading">
-    <div><h1>{{TITLE}}</h1><p class="lede">Stand in one place and trace the view a city protects.</p></div>
+    <div><h1>{{TITLE}}</h1><p class="lede">How tall can you build before the view disappears?</p></div>
     <div class="intro-detail"><p>Explore the North Shore mountains, Parliament Hill and Halifax Harbour through the views cities protect.</p>{{COMMITMENTS}}</div>
   </div>
+  <nav class="jump" aria-label="Sightlines activities"><a id="start-skyline" href="#play" hidden>Build a skyscraper</a><a href="#views">Protected view map ↓</a></nav>
+  <section id="play" aria-labelledby="game-title" hidden>
+    <div class="play-head">
+      <div><p class="eyebrow">Skyline simulator</p><h2 id="game-title">Build a skyscraper</h2></div>
+      <div id="scenarios" role="group" aria-label="Choose a skyline"></div>
+    </div>
+    <p class="challenge">Drag the orange roof up or sideways. How many floors can you fit while keeping the marked point in view?</p>
+    <div class="simulation">
+      <div class="scene">
+        <svg id="profile" viewBox="0 0 760 362" role="img" aria-labelledby="profile-title profile-desc">
+          <title id="profile-title">Side view of a tower between a viewer and a landmark</title>
+          <desc id="profile-desc"></desc>
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".82" stop-color="var(--glow)"/></linearGradient>
+            <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#82b6af"/><stop offset="1" stop-color="#225862"/></linearGradient>
+            <pattern id="windows" patternUnits="userSpaceOnUse" width="12" height="11"><rect width="12" height="11" fill="#487274"/><path d="M0 0H12V11" fill="none" stroke="#183339" stroke-width="3"/><path d="M3 3h5" stroke="#a6dad6" stroke-width="2"/></pattern>
+            <pattern id="floor-windows" patternUnits="userSpaceOnUse" width="48.8" height="3.9"><rect width="48.8" height="3.9" fill="#fa9c52"/><path d="M0 .6h49" stroke="#833d24" stroke-width="1.2"/><path d="M5 2.4h7m3 0h7m3 0h7" stroke="#ffe8b1" stroke-width="1.5"/></pattern>
+            <g id="fir"><path d="M0 0l-10 22h5l-10 17h6l-10 18H-2v8h4v-8h17L9 39h6L5 22h5Z"/></g>
+            <g id="bird" fill="none" stroke="#244446" stroke-width="2.4" stroke-linecap="round"><path d="M-10 0q7-1 10 6Q3-1 10 0"/></g>
+            <g id="sail"><path d="M0 0l-16 29H0ZM3 6v23h9Z" fill="#fff1cd"/><path d="M-20 32h37l-6 6h-25Z" fill="#25404a"/></g>
+          </defs>
+          <rect width="760" height="362" fill="url(#sky)"/>
+          <circle cx="500" cy="78" r="39" fill="#ffefbe"/>
+          <path d="M0 57h115l12 6h64l21 5H0ZM390 120h102l10-5h95l-12-5H468ZM571 43h189v-9H621l-11 5Z" fill="#fff9df" opacity=".53"/>
+          <use href="#bird" x="201" y="92"/><use href="#bird" transform="translate(227 80)scale(.75)"/><use href="#bird" transform="translate(253 90)scale(.56)"/>
+          <g id="mountains">
+            <path d="M0 172l83-42 31 10 51-32 49 46 63-31 49 42 82-29 55 18 62-39 73 65 162-50v200H0Z" fill="#759ca0"/>
+            <path d="M0 205l138-41 70 43 54-40 81 41 86-48 64 41 62-56 31 8 54-37 40-24.4 32 27 48-36V323H0Z" fill="#446c76"/>
+            <path d="M592 151l48-35 40-24.4 32 27 48-36v39l-31 5-17 13-20-23-6 13-12-18-28 28 1-12Z" fill="#edf5e9"/>
+            <path d="M380 260l108-63 59 9 82-46 33 10 98-42v188H380Z" fill="#224c57"/>
+          </g>
+          <g id="capital">
+            <path d="M0 209Q130 149 234 202T442 206T760 169V311H0Z" fill="#849896"/>
+            <path d="M475 300l78-52 85-12 122-9v91H475Z" fill="#39594e"/>
+            <path d="M552 246v-40l24-15 27 15 20-7 20 7h117v40Z" fill="#ad8360"/>
+            <path d="M544 208l32-28 29 20 25-16 17 9h113v18Z" fill="#38786a"/>
+            <path d="M566 244v-25h8v25m10 0v-25h8v25m14-6v-15h9v15m103 0v-15h10v15m9 0v-15h10v15" fill="#423c3c"/>
+            <path d="M657 248v-85h46v85Z" fill="#d9b686" stroke="#735647" stroke-width="2"/>
+            <path d="M653 160h54l-7-11-4-19-16-38-16 38-4 19Z" fill="#2b685e"/>
+            <path d="M680 96V76" stroke="#31484a" stroke-width="2"/>
+            <path d="M681 77h19v10h-19Z" fill="#bf4532"/><path d="M687 77h6v10h-6Z" fill="#fff"/>
+            <circle cx="680" cy="172.2" r="12" fill="#fff0bc" stroke="#413c31" stroke-width="3"/>
+            <path d="M680 164v8l7 4M667 237v-29q3-16 7 0v29m4 0v-29q3-16 7 0v29m4 0v-29q3-16 7 0v29" stroke="#493e34" stroke-width="3" fill="none"/>
+          </g>
+          <g id="coast">
+            <path d="M0 245l148-28 100 25 136-27 82 23 132-19 71 11 91-23v100H0Z" fill="#687c81"/>
+            <path d="M490 251h270v46H490Z" fill="#375866"/>
+            <path d="M534 253v-50m-33 11h67l-34-12-25 10m32 42v-45" fill="none" stroke="#375866" stroke-width="4"/>
+          </g>
+          <g id="back-city" opacity=".83"></g>
+          <path d="M0 288H760V362H0Z" fill="url(#sea)"/>
+          <path d="M0 294h220m-102 7h173m247-7h97m-27 24h144m-226 11h93m29 11h83M482 353h149m-483-4h119m-194-8h73m85-15h52" stroke="#dbe6ca" opacity=".6" stroke-width="2"/>
+          <g id="ship">
+            <path d="M596 300h153l-19 20H616Z" fill="#133944"/><path d="M610 313h126l-6 7H616Z" fill="#d45f3f"/>
+            <path d="M626 300v-16h10v-7h23v7h15v16Z" fill="#fff4ce"/>
+            <path d="M633 289h32m-24-8h14" stroke="#304e54" stroke-width="4"/>
+            <path d="M680 300v-32m-8 9h16" stroke="#1c3439" stroke-width="3"/>
+            <path d="M688 296h34" stroke="#d86536" stroke-width="8"/>
+          </g>
+          <g id="boats"><use href="#sail" transform="translate(599 291)scale(.68)"/><use href="#sail" transform="translate(706 288)scale(.44)"/></g>
+          <g id="lookout">
+            <path d="M-10 20H93l44 80v230H-10Z" fill="#173f3a"/>
+            <path d="M-5 21H103" stroke="#162f31" stroke-width="6"/>
+            <use href="#fir" transform="translate(14 -45)" fill="#173f3a"/>
+            <use href="#fir" transform="translate(38 -16)scale(.57)" fill="#173f3a"/>
+            <circle cx="69" cy="1" r="4.5" fill="#142a34"/><path d="M68 7v8l-3 5m3-5 4 5m-4-12 7-3" stroke="#142a34" stroke-width="4" stroke-linecap="round" fill="none"/>
+          </g>
+          <path d="M0 308H630l-19 16H0Z" fill="#203f3b"/>
+          <path d="M0 308H630" stroke="#e8d9a2" stroke-width="3"/>
+          <g id="building">
+            <rect id="facade" width="48.8" fill="url(#floor-windows)" stroke="#44281f" stroke-width="3"/>
+            <rect id="shade" x="35" width="14" fill="#87391b" opacity=".55"/>
+          </g>
+          <g id="ray" fill="none" stroke-linecap="round">
+            <path id="halo" stroke="#fff8ce" stroke-width="8"/>
+            <path id="visible" stroke="#10594e" stroke-width="4"/>
+            <path id="blocked" stroke="#a3321c" stroke-width="4" stroke-dasharray="8 9"/>
+          </g>
+          <circle id="hit" r="7" fill="#ab321b" stroke="#fff3ce" stroke-width="3" pointer-events="none"/>
+          <circle id="eye" cx="70" r="7" fill="#142f31" stroke="#ffef9e" stroke-width="3"/>
+          <circle id="aim" cx="680" r="17" fill="none" stroke="#ffeb8a" stroke-width="4"/>
+          <circle id="centre" cx="680" r="4" fill="#fff5b4" stroke="#162f31" stroke-width="2"/>
+          <g id="roof-grip">
+            <path d="M-28 0h56" stroke="#ffedb9" stroke-width="9"/><path d="M-28 0h56" stroke="#a03c1b" stroke-width="5"/>
+            <circle cy="-28" r="20" fill="#f16b32" stroke="#542c18" stroke-width="2"/>
+            <path d="M0-41v26M-7-34l7-7 7 7M-7-22l7 7 7-7" stroke="white" stroke-width="3" fill="none"/>
+            <rect x="-62" y="-76" width="124" height="112" fill="transparent"/>
+          </g>
+        </svg>
+        <div class="caption"><span>● Viewer</span><span id="landmark">◎ Mountain peak</span></div>
+      </div>
+      <div class="console">
+        <div id="verdict" role="status" aria-atomic="true"><strong id="visibility"></strong><span id="clearance"></span></div>
+        <label for="floors">Tower height <output id="height-label" for="floors"></output></label>
+        <input type="range" id="floors" min="1" max="60" aria-label="Tower floors">
+        <label for="distance">Distance from viewer <output id="distance-label" for="distance"></output></label>
+        <input type="range" id="distance" min="150" max="850" step="10">
+        <div class="actions"><button id="fit-tower">Fit tallest tower</button><button id="reset-tower">Reset</button></div>
+      </div>
+    </div>
+    <p class="fiction">Illustrated side view with invented heights and distances. Only the orange tower affects the line. <a id="city-map" href="#views">Explore the actual city map ↓</a> · <a id="tower-link" href="#play">Link to this tower</a></p>
+    <details class="math"><summary>How does the sightline work?</summary><p id="assumptions"></p><p>Dashes show the part of the line behind a blocking tower. Each floor adds 3 m. The whole flat roof must stay below the line. Move towards a higher target and you can fit more floors. Try Halifax to see what happens when you look downhill. Vertical distances are exaggerated. The surrounding skyline is scenery.</p><p>Municipal maps show protected areas from above. Check local plans for actual elevation and development rules.</p></details>
+  </section>
+  <h2 id="views">Protected view map</h2>
   <section class="workspace" aria-label="Protected view explorer">
     <div class="controls">
       <label>City<select id="city"><option>Loading cities…</option></select></label>

@@ -134,4 +134,4 @@ async function start() {
     if(shape)select(current.city,shape.dataset.id);
   });
 }
-start().catch(()=>{byId('status').textContent='The map could not load. Open the view index below for the municipal records.';});
+if (!document.documentElement.classList.contains('embedded')) start().catch(()=>{byId('status').textContent='The map could not load. Open the view index below for the municipal records.';});

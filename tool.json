@@ -1,7 +1,7 @@
 {
   "id": "sightlines",
   "title": "Sightlines",
-  "description": "Map protected public views in Vancouver, Ottawa, Halifax and Dartmouth. Explore sightlines to the North Shore mountains, Parliament Hill and Halifax Harbour.",
+  "description": "Drag a skyscraper into an illustrated skyline, then explore municipal maps of protected views in Vancouver, Ottawa, Halifax and Dartmouth.",
   "category": "places",
   "tags": [
     "view cones",
@@ -13,7 +13,10 @@
     "urban planning",
     "British Columbia",
     "Ontario",
-    "Nova Scotia"
+    "Nova Scotia",
+    "skyscraper simulator",
+    "sightlines",
+    "building height"
   ],
   "icon": "map",
   "url": "/sightlines/",

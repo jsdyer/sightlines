@@ -32,7 +32,31 @@ def main():
                     page.locator('path.active').wait_for()
                     assert page.locator('#name').inner_text()=='Charleson Seawall'
                     assert page.locator('.tip').count()==1
-                    assert page.locator('#map').bounding_box()['y'] < height
+                    assert page.locator('#profile').bounding_box()['y'] < height
+                    assert page.locator('#visibility').inner_text()=='View clear'
+                    page.locator('#fit-tower').click()
+                    assert page.locator('#floors').input_value()=='28'
+                    page.locator('#floors').press('ArrowRight')
+                    assert page.locator('#visibility').inner_text()=='View blocked'
+                    page.reload()
+                    page.locator('#play').wait_for()
+                    assert page.locator('#floors').input_value()=='29'
+                    page.get_by_role('button',name='Halifax',exact=True).click()
+                    assert page.locator('#landmark').inner_text().endswith('Ship’s mast')
+                    page.locator('#profile').scroll_into_view_if_needed()
+                    grip=page.locator('#roof-grip circle').bounding_box()
+                    page.mouse.move(grip['x']+grip['width']/2,grip['y']+grip['height']/2)
+                    page.mouse.down()
+                    page.mouse.move(grip['x']+40,grip['y']-36,steps=8)
+                    page.mouse.up()
+                    assert int(page.locator('#floors').input_value())>23
+                    assert int(page.locator('#distance').input_value())>360
+                    page.locator('#city-map').click()
+                    page.locator('path.active').wait_for()
+                    assert page.locator('#city').input_value()=='halifax'
+                    assert not page.locator('#play').is_visible()
+                    page.goto(base)
+                    page.locator('path.active').wait_for()
                     assert 'City of Vancouver' in page.locator('#status').inner_text()
                     page.screenshot(path=str(screenshots/f'vancouver-{width}.png'))
                     page.select_option('#city','halifax')
@@ -76,6 +100,20 @@ def main():
                     assert page.locator('#origin-legend').is_visible()
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                     page.screenshot(path=str(screenshots/f'ottawa-{width}.png'))
+                    page.goto(base+'?embed=1#play')
+                    page.locator('#play').wait_for()
+                    assert not page.locator('.workspace').is_visible()
+                    assert not page.locator('.mast').is_visible()
+                    page.get_by_role('button',name='Ottawa',exact=True).click()
+                    assert page.locator('#visibility').inner_text()=='View blocked'
+                    page.locator('#fit-tower').click()
+                    assert page.locator('#visibility').inner_text()=='Perfect fit!'
+                    assert page.url==base+'?embed=1#play'
+                    exact=page.locator('#tower-link').get_attribute('href')
+                    assert 'embed=' not in exact and 'scene=ottawa' in exact
+                    page.goto(base+exact)
+                    assert page.locator('#visibility').inner_text()=='Perfect fit!'
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                     assert not errors,errors
                     page.close()
                 browser.close()

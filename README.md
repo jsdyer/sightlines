@@ -3,8 +3,16 @@
 [Open Sightlines](https://coolcode.ca/sightlines/) or [browse the protected view index](https://coolcode.ca/sightlines/results/). Trace view cones in Vancouver, key views and a viewshed in Ottawa, or a view plane in Halifax Regional Municipality. The rotatable map opens north-up and uses a checked-in geographic snapshot.
 
 <!-- coolcode:guide -->
-Choose a city and a named or numbered view. Fit the selected footprint, rotate the map to any cardinal direction, switch off neighbouring outlines, or open the municipality’s source for the selected record. See Vancouver’s view cones, Ottawa’s Parliament Hill views including the Beechwood Cemetery viewshed, and Halifax and Dartmouth’s numbered view planes. Each result has a shareable URL and approximate horizontal area and span.
+Drag a tower up or sideways in three illustrated skylines. Try fitting the tallest whole floor below the line, then move the tower towards the ship in Halifax to see the opposite effect from Vancouver. These profiles use invented elevations and distances. For actual municipal footprints, choose a city and a named or numbered view. Fit the selected footprint, rotate the map to any cardinal direction, switch off neighbouring outlines, or open the municipality’s source for the selected record. See Vancouver’s view cones, Ottawa’s Parliament Hill views including the Beechwood Cemetery viewshed, and Halifax and Dartmouth’s numbered view planes. Each result has a shareable URL and approximate horizontal area and span.
 <!-- /coolcode:guide -->
+
+## Build a skyscraper
+
+[Play the skyline simulator](https://coolcode.ca/sightlines/#play). Drag the orange roof, or use the floor and distance sliders with a keyboard. Try **Fit tallest tower** and add one floor. The dashed segment marks the part of the line beyond the obstruction. In the initial Vancouver example, the near edge is 460 m from the viewer. The line there is 87 m high, so a 29th floor would touch it. Twenty-eight floors fit. In the downhill Halifax example, the far edge controls instead.
+
+Each drawing is a fictional side elevation inspired by a city. Eye and landmark heights are relative to the tower base. The simulator interpolates between them and checks the lower edge of the line over an 80 m wide roof. Each floor is 3 m high. The background scenery has no effect on visibility. These dimensions are independent of the municipal polygons and cannot determine an allowable building height.
+
+On the full page, changing a scenario updates the shareable URL with the scene, floors and distance. The compact V2 version at `?embed=1#play` skips the map download and leaves its URL unchanged. Neither mode stores drawings or needs a location lookup.
 
 ## Data and interpretation
 
@@ -18,6 +26,8 @@ Choose a city and a named or numbered view. Fit the selected footprint, rotate t
 - All map data loads from this project. City, view and display selections are processed locally; the selected city and view are shareable as URL parameters. Following a source link opens the publisher’s website.
 
 ## Expand or customize
+
+Edit the simulation presets and dimensions in `web/skyline-model.mjs`. Keep the range inputs, SVG scales and illustrated target positions in `web/index.html` and `web/skyline.mjs` aligned with any dimensional changes. Add matching artwork when adding a scene. The municipal map refresh is independent of these illustrations.
 
 Edit city labels, the initial view, map extent, reviewed Vancouver tip coordinates or Ottawa viewpoint labels in `data/config.json`. The selected municipal polygon layers are imported in full. A new record automatically appears in the selector and matching city guide. New municipal groups require a reviewed mapping in `scripts/refresh.py` and `scripts/guides.py`. If a boundary extends beyond the configured context envelope, review and expand the envelope before publishing. To publish another snapshot, run:
 
