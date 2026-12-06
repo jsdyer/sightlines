@@ -17,8 +17,8 @@ def document(tool, route, title, description, content, prefix):
     html = f'''<!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{heading} · Sightlines · CoolCode</title><meta name="description" content="{escape(description,quote=True)}">
-<link rel="stylesheet" href="{prefix}style.css"></head><body data-tool-id="{escape(tool["id"])}"><a class="skip" href="#main">Skip to records</a>
-<header class="mast"><a href="{prefix}">← Sightlines map</a><a href="https://coolcode.ca/">CoolCode.ca</a></header>
+<link rel="icon" href="{prefix}skyline.svg"><link rel="stylesheet" href="{prefix}style.css"></head><body data-tool-id="{escape(tool["id"])}"><a class="skip" href="#main">Skip to records</a>
+<header class="mast"><a class="map-brand" href="{prefix}">Sightlines map</a><a href="https://coolcode.ca/">CoolCode.ca</a></header>
 <main id="main" class="guide"><h1>{heading}</h1><p>{escape(description)}</p>{content}</main>
 <footer><a href="{prefix}">Open the interactive map</a><a href="{escape(tool["source"])}">Source code</a></footer></body></html>'''
     return add_search_metadata(html,dict(tool,url=tool['url']+route,title=title,description=description),category='EducationalApplication')
